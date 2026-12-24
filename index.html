@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>YsoWa Changelog</title>
 <style>
-:root{color-scheme:light dark;--bg:#f3f7f6;--fg:#10231f;--soft:#55706a;--line:#cfdeda;--mark:#087f6b}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1a18;--fg:#e4f1ee;--soft:#93ada7;--line:#24403a;--mark:#3fd6b4}}
+:root{color-scheme:light dark;--bg:#f1f7f4;--card:#fff;--fg:#10261e;--soft:#526e63;--line:#d6e6df;--green:#25d366;--title:#10261e}
+@media(prefers-color-scheme:dark){:root{--bg:#10261f;--card:#1a3a2e;--fg:#e8f5ef;--soft:#9dc0b0;--line:#2a4d3f;--title:#e8f5ef}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
-main{max-width:34rem;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}
+main{max-width:42rem;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
 .lang{display:flex;justify-content:flex-end;align-items:center;gap:8px}
-select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-h1{font-size:4rem;line-height:1;margin:32px 0 4px;color:var(--mark);letter-spacing:-.03em;direction:ltr;text-align:start}
-[dir=rtl] h1{text-align:right}
-h2{font-size:1.15rem;margin:0 0 24px;font-weight:500;color:var(--soft)}
-time{display:block;margin-bottom:20px;color:var(--soft)}
-ul{list-style:none;margin:0;padding:0}
-li{border-top:1px solid var(--line);padding:14px 0;padding-inline-start:22px;position:relative}
-li::before{content:"";position:absolute;inset-inline-start:2px;top:1.55em;width:8px;height:8px;border-radius:2px;background:var(--mark)}
-:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+h1{font-size:2.3rem;line-height:1.2;margin:10px 0;color:var(--title)}
+h2{font-size:1.1rem;margin:0;font-weight:700}
+time{display:block;color:var(--soft);margin-bottom:18px}
+ul{list-style:none;margin:10px 0 0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px}
+li{display:flex;gap:12px;align-items:center;padding:14px;border-top:1px solid var(--line)}
+li:first-child{border:0}
+li svg{flex:none;width:40px;height:40px;padding:9px;border-radius:10px;background:var(--green);fill:none;stroke:#10261f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -56,6 +56,16 @@ in:["Yang baru","Fitur privasi ditambahkan","Fitur media HD","WhatsApp Plus akti
 hi:["नया क्या है","गोपनीयता सुविधाएँ जोड़ी गईं","HD मीडिया सुविधाएँ","WhatsApp Plus डिफ़ॉल्ट रूप से चालू","सफ़ाई विकल्प नए डिज़ाइन के साथ बदले गए","सभी उपयोगकर्ताओं के लिए मिररिंग ठीक की गई (अगर डिवाइस Google Chrome वेब सेशन के रूप में दिखे, तो चिंता न करें)","YsoWa के सोर्स कोड में सुधार और ऑप्टिमाइज़ेशन","बग सुधार और सामान्य आंतरिक सुधार"],
 it:["Novità","Aggiunte funzioni di privacy","Funzioni multimediali in HD","WhatsApp Plus attivo per impostazione predefinita","Opzioni di pulizia rinnovate con un nuovo design","Mirroring corretto per tutti gli utenti (non preoccuparti se il dispositivo risulta come sessione web di Google Chrome)","Miglioramenti e ottimizzazioni nel codice sorgente di YsoWa","Correzioni di bug e miglioramenti interni generali"]
 };
+// Um ícone por novidade, na mesma ordem dos textos
+const I=[
+'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3',
+'M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5M16 9h.01',
+'M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.400 20l1.2-6.200L3 9.500l6.300-.8z',
+'M19 4l-7 7M9 10l5 5-4 6-7-7zM6.500 17l2-2',
+'M3 5h18v11H3zM8 20h8M12 16v4',
+'M13 3L5 14h6l-1 7 8-11h-6z',
+'M14.500 6a4 4 0 0 0-5 5L3 17.500 6.500 21l6.500-6.500a4 4 0 0 0 5-5l-3 3-3.500-3.500z'
+];
 const sel=document.getElementById('lang'),list=document.getElementById('list');
 function show(l){
   if(l==='id')l='in';
@@ -66,7 +76,7 @@ function show(l){
   document.getElementById('date').textContent=new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date('2026-12-24'));
   const [title,...items]=T[l];
   document.getElementById('title').textContent=title;
-  list.replaceChildren(...items.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
+  list.replaceChildren(...items.map((t,i)=>{const li=document.createElement('li');li.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+I[i]+'"/></svg>';li.append(t);return li}));
 }
 let saved;
 try{saved=localStorage.getItem('lang')}catch(e){}
