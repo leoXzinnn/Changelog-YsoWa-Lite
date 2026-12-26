@@ -19,6 +19,9 @@ ul{list-style:none;margin:10px 0 0;padding:0;background:var(--card);border:1px s
 li{display:flex;gap:12px;align-items:center;padding:14px;border-top:1px solid var(--line)}
 li:first-child{border:0}
 li svg{flex:none;width:40px;height:40px;padding:9px;border-radius:10px;background:var(--green);fill:none;stroke:#10261f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;gap:8px;margin-top:14px;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-weight:700;color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--green)}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px}
 </style>
 </head>
@@ -38,8 +41,12 @@ li svg{flex:none;width:40px;height:40px;padding:9px;border-radius:10px;backgroun
       <option value="it">🇮🇹 Italiano</option>
     </select>
   </div>
-  <h1>v1.0.0</h1>
-  <time id="date" datetime="2026-12-24"></time>
+  <div class="tabs" role="tablist" dir="ltr">
+    <button type="button" role="tab" data-v="1.1.0-Fix">v1.1.0-Fix</button>
+    <button type="button" role="tab" data-v="1.0.0">v1.0.0</button>
+  </div>
+  <h1 id="version" dir="ltr"></h1>
+  <time id="date"></time>
   <h2 id="title"></h2>
   <ul id="list"></ul>
 </main>
@@ -66,18 +73,45 @@ const I=[
 'M13 3L5 14h6l-1 7 8-11h-6z',
 'M14.500 6a4 4 0 0 0-5 5L3 17.500 6.500 21l6.500-6.500a4 4 0 0 0 5-5l-3 3-3.500-3.500z'
 ];
+const FIX={
+en:["What's new", "Fixed the bug when opening the mod on the com.universe.messenger package", "Fixed status anti-delete", "Fixed freeze last seen / hide online", "Fixed other status-related bugs", "Fixed all bugs from the previous version"],
+pt:["Novidades", "Corrigido o bug ao entrar no mod no pacote com.universe.messenger", "Corrigido anti-deletar status", "Corrigido congelar visto por último/ocultar online", "Corrigidos outros bugs relacionados ao status", "Corrigidos todos os bugs da versão anterior"],
+es:["Novedades", "Corregido el error al entrar al mod en el paquete com.universe.messenger", "Corregido el antiborrado de estados", "Corregido congelar última vez / ocultar en línea", "Corregidos otros errores relacionados con los estados", "Corregidos todos los errores de la versión anterior"],
+ar:["ما الجديد", "إصلاح الخطأ عند الدخول إلى المود في الحزمة com.universe.messenger", "إصلاح منع حذف الحالة", "إصلاح تجميد آخر ظهور وإخفاء الاتصال", "إصلاح أخطاء أخرى متعلقة بالحالة", "إصلاح جميع أخطاء الإصدار السابق"],
+ms:["Apa yang baharu", "Membaiki pepijat semasa memasuki mod pada pakej com.universe.messenger", "Membaiki anti-padam status", "Membaiki bekukan kali terakhir dilihat / sembunyikan dalam talian", "Membaiki pepijat lain berkaitan status", "Membaiki semua pepijat daripada versi sebelumnya"],
+ru:["Что нового", "Исправлена ошибка при входе в мод в пакете com.universe.messenger", "Исправлена защита статусов от удаления", "Исправлены заморозка «был(а) в сети» и скрытие статуса «в сети»", "Исправлены другие ошибки, связанные со статусами", "Исправлены все ошибки предыдущей версии"],
+in:["Yang baru", "Memperbaiki bug saat masuk ke mod pada paket com.universe.messenger", "Memperbaiki anti-hapus status", "Memperbaiki bekukan terakhir dilihat / sembunyikan online", "Memperbaiki bug lain terkait status", "Memperbaiki semua bug dari versi sebelumnya"],
+hi:["नया क्या है", "com.universe.messenger पैकेज में मॉड खोलते समय आने वाला बग ठीक किया गया", "स्टेटस एंटी-डिलीट ठीक किया गया", "लास्ट सीन फ़्रीज़ करना / ऑनलाइन छिपाना ठीक किया गया", "स्टेटस से जुड़े अन्य बग ठीक किए गए", "पिछले संस्करण के सभी बग ठीक किए गए"],
+it:["Novità", "Corretto il bug all'accesso alla mod nel pacchetto com.universe.messenger", "Corretto l'anti-eliminazione degli stati", "Corretto il blocco dell'ultimo accesso / nascondi online", "Corretti altri bug relativi agli stati", "Corretti tutti i bug della versione precedente"]
+};
+const FIX_I=[
+'M4 4h16v16H4zM8 12l3 3 5-6',
+'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+'M12 3a9 9 0 1 0 .1 0M12 7v5l3 2',
+'M12 3a9 9 0 0 1 9 9M12 3a9 9 0 1 0 9 9M12 12h.01',
+'M5 12l5 5L20 7'
+];
+// Versões: data, textos e ícones
+const V={'1.1.0-Fix':{date:'2026-12-26',t:FIX,i:FIX_I},'1.0.0':{date:'2026-12-24',t:T,i:I}};
+let ver='1.1.0-Fix';
+const tabs=document.querySelectorAll('[data-v]');
 const sel=document.getElementById('lang'),list=document.getElementById('list');
 function show(l){
   if(l==='id')l='in';
   if(!T[l])l='en';
   sel.value=l;
+  const v=V[ver];
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===ver));
+  document.getElementById('version').textContent='v'+ver;
+  document.getElementById('date').dateTime=v.date;
   document.documentElement.lang=l==='in'?'id':l;
   document.documentElement.dir=l==='ar'?'rtl':'ltr';
-  document.getElementById('date').textContent=new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date('2026-12-24'));
-  const [title,...items]=T[l];
+  document.getElementById('date').textContent=new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(v.date));
+  const [title,...items]=v.t[l];
   document.getElementById('title').textContent=title;
-  list.replaceChildren(...items.map((t,i)=>{const li=document.createElement('li');li.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+I[i]+'"/></svg>';li.append(t);return li}));
+  list.replaceChildren(...items.map((t,i)=>{const li=document.createElement('li');li.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+v.i[i]+'"/></svg>';li.append(t);return li}));
 }
+tabs.forEach(b=>b.onclick=()=>{ver=b.dataset.v;show(sel.value)});
 let saved;
 try{saved=localStorage.getItem('lang')}catch(e){}
 sel.onchange=()=>{try{localStorage.setItem('lang',sel.value)}catch(e){}show(sel.value)};
